@@ -356,8 +356,11 @@ export default function App() {
     if (!firebaseConfigured) return;
     savingRef.current = true;
     try {
-      await set(ref(db, `${DATA_PATH}/${office}`), next);
+      // Firebase は undefined を含むデータを拒否するため、保存前に取り除く
+      const clean = JSON.parse(JSON.stringify(next));
+      await set(ref(db, `${DATA_PATH}/${office}`), clean);
     } catch (e) {
+      console.error("save failed", e);
       flash("保存に失敗しました。通信環境をご確認ください");
     }
   }, [office]);
@@ -1193,7 +1196,7 @@ function DealsTab({ data, persist, flash }) {
                             apptDate: nowVisited ? (d.apptDate || today()) : d.apptDate,
                             meetingRep: nowVisited ? (d.meetingRep || d.apoRep) : d.apoRep,
                             lossReason: status === STATUS.LOST ? d.lossReason : "",
-                            wonPoints: status === STATUS.WON ? d.wonPoints : "",
+                            wonPoints: status === STATUS.WON ? (d.wonPoints ?? "") : "",
                           });
                         }}
                         className={statusClass}
